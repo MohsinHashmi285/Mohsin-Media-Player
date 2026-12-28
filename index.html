@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Mohsin Media Player</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#090d16;color:#f4f6fb;font:16px system-ui,sans-serif}
+header{padding:22px 18px;background:linear-gradient(135deg,#17243d,#101827);border-bottom:1px solid #26334a}
+h1{font-size:23px;margin:0}p{color:#aebbd0;margin:7px 0 0}.wrap{padding:16px;max-width:760px;margin:auto}
+.panel{background:#121b2b;border:1px solid #293750;border-radius:18px;padding:15px;margin:14px 0}
+button,.filebtn{background:#1e88e5;color:white;border:0;border-radius:12px;padding:12px 15px;font-weight:650;font-size:15px}
+input[type=text]{width:100%;padding:13px;border-radius:11px;border:1px solid #34445f;background:#0b1220;color:white;margin:7px 0}
+video,audio{width:100%;margin-top:12px;border-radius:12px;background:#000}video{max-height:55vh}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row button{flex:1;min-width:100px}
+input[type=file]{display:none}.muted{font-size:13px;color:#98a8bf}
+select{background:#0b1220;color:white;border:1px solid #34445f;border-radius:9px;padding:9px}
+</style>
+</head>
+<body>
+<header><h1>🎵 Mohsin Media Player</h1><p>Your music and video space</p></header>
+<div class="wrap">
+<section class="panel">
+<h3>Choose media from your phone</h3>
+<div class="row">
+<label class="filebtn" for="media">Choose audio / video</label>
+<input id="media" type="file" accept="audio/*,video/*">
+</div>
+<p class="muted">Select a media file stored on your device.</p>
+<video id="video" controls playsinline style="display:none"></video>
+<audio id="audio" controls style="display:none"></audio>
+</section>
+<section class="panel">
+<h3>Play from a URL</h3>
+<input id="url" type="text" placeholder="Paste a direct MP4 or MP3 URL">
+<button id="playUrl">Play URL</button>
+<p class="muted">Only direct links to media formats supported by Android WebView may play.</p>
+</section>
+<section class="panel">
+<h3>Playback tools</h3>
+<div class="row">
+<button onclick="skip(-10)">−10 sec</button><button onclick="skip(10)">+10 sec</button>
+</div>
+<div class="row" style="margin-top:10px">
+<label>Speed
+<select id="speed"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select>
+</label>
+<button id="full">Fullscreen</button>
+</div>
+</section>
+<section class="panel">
+<h3>Now playing</h3><p id="status">No media selected</p>
+</section>
+</div>
+<script>
+const v=document.getElementById('video'),a=document.getElementById('audio');
+let current=null, objectUrl=null;
+function active(){return current||v}
+function setMedia(src,isVideo,name){
+  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
+  v.pause();a.pause();v.style.display=isVideo?'block':'none';a.style.display=isVideo?'none':'block';
+  current=isVideo?v:a; current.src=src; current.load();
+  document.getElementById('status').textContent='Selected: '+name;
+}
+document.getElementById('media').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ objectUrl=URL.createObjectURL(f);setMedia(objectUrl,f.type.startsWith('video/'),f.name);
+});
+document.getElementById('playUrl').onclick=()=>{
+ const u=document.getElementById('url').value.trim();if(!u)return;
+ setMedia(u,/\.(mp4|webm|m4v)(\?|$)/i.test(u),'Online URL');
+};
+document.getElementById('speed').onchange=e=>{if(current)current.playbackRate=Number(e.target.value)};
+function skip(s){if(current)current.currentTime=Math.max(0,current.currentTime+s)}
+document.getElementById('full').onclick=()=>{
+ if(current&&current.requestFullscreen)current.requestFullscreen();
+ else if(current&&current.webkitEnterFullscreen)current.webkitEnterFullscreen();
+};
+</script>
+</body>
+</html>
